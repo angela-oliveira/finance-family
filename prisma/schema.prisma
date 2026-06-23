@@ -1,0 +1,132 @@
+// Schema da Fase 1 — Acesso e Cadastros.
+// Decisões travadas: multi-tenant por `familiaId`, soft-delete (`deletedAt`),
+// Money em centavos (Int), moeda fixa BRL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------- Tenancy ----------------
+
+model Usuario {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  senhaHash   String
+  nome        String
+  memberships Membership[]
+  pessoa      Pessoa? // se este usuário também é uma Pessoa (ex.: Angela)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Familia {
+  id          String       @id @default(cuid())
+  nome        String
+  memberships Membership[]
+  pessoas     Pessoa[]
+  categorias  Categoria[]
+  contas      Conta[]
+  cartoes     Cartao[]
+  createdAt   DateTime     @default(now())
+}
+
+enum Papel {
+  ADMIN
+  MEMBRO
+}
+
+model Membership {
+  id        String  @id @default(cuid())
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+  usuarioId String
+  familia   Familia @relation(fields: [familiaId], references: [id])
+  familiaId String
+  papel     Papel   @default(ADMIN)
+
+  @@unique([usuarioId, familiaId])
+  @@index([familiaId])
+}
+
+// ---------------- Cadastros ----------------
+
+model Pessoa {
+  id            String    @id @default(cuid())
+  familia       Familia   @relation(fields: [familiaId], references: [id])
+  familiaId     String
+  nome          String
+  isTitular     Boolean   @default(false)
+  usuario       Usuario?  @relation(fields: [usuarioId], references: [id]) // null = não loga (ex.: Kamila)
+  usuarioId     String?   @unique
+  cartoesTitular Cartao[] @relation("CartaoTitular")
+  ativo         Boolean   @default(true)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([familiaId])
+}
+
+enum TipoCategoria {
+  ENTRADA
+  SAIDA
+  AMBOS
+}
+
+model Categoria {
+  id        String        @id @default(cuid())
+  familia   Familia       @relation(fields: [familiaId], references: [id])
+  familiaId String
+  nome      String
+  tipo      TipoCategoria @default(SAIDA)
+  pai       Categoria?    @relation("Sub", fields: [paiId], references: [id])
+  paiId     String?
+  subs      Categoria[]   @relation("Sub")
+  ativo     Boolean       @default(true)
+  deletedAt DateTime?
+
+  @@index([familiaId])
+}
+
+enum TipoConta {
+  CORRENTE
+  POUPANCA
+  CAIXINHA
+  DINHEIRO
+}
+
+model Conta {
+  id           String    @id @default(cuid())
+  familia      Familia   @relation(fields: [familiaId], references: [id])
+  familiaId    String
+  nome         String
+  tipo         TipoConta @default(CORRENTE)
+  saldoInicial Int       @default(0) // centavos
+  cartoes      Cartao[]  @relation("CartaoContaPagamento")
+  ativo        Boolean   @default(true)
+  deletedAt    DateTime?
+
+  @@index([familiaId])
+}
+
+model Cartao {
+  id               String    @id @default(cuid())
+  familia          Familia   @relation(fields: [familiaId], references: [id])
+  familiaId        String
+  nome             String
+  diaFechamento    Int // 1..28
+  diaVencimento    Int // 1..28
+  contaPagamento   Conta?    @relation("CartaoContaPagamento", fields: [contaPagamentoId], references: [id])
+  contaPagamentoId String?
+  titularPessoa    Pessoa?   @relation("CartaoTitular", fields: [titularPessoaId], references: [id])
+  titularPessoaId  String?
+  ativo            Boolean   @default(true)
+  deletedAt        DateTime?
+
+  @@index([familiaId])
+}
