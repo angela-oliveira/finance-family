@@ -17,6 +17,7 @@ const links: [string, Route][] = [
   ["Planejamento", "/planejamento"],
   ["Metas", "/metas"],
   ["Investimentos", "/investimentos"],
+  ["Visão anual", "/ano"],
   ["Configurações", "/config"],
 ];
 
@@ -116,6 +117,13 @@ export default async function Home({
         <h2 className="text-lg font-semibold capitalize">{compLabel(comp)}</h2>
         <Link href={{ pathname: "/", query: { mes: shiftComp(comp, 1) } }} className={btnGhost}>→</Link>
       </div>
+
+      <Link
+        href={{ pathname: "/ano", query: { ano: year } }}
+        className="mx-auto w-fit rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
+      >
+        Ver o ano inteiro (tabela) →
+      </Link>
 
       {/* Os 3 números */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
