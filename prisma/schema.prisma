@@ -36,6 +36,8 @@ model Familia {
   lancamentos   Lancamento[]
   recorrencias  Recorrencia[]
   parcelamentos Parcelamento[]
+  acertos       Acerto[]
+  faturas       Fatura[]
   createdAt     DateTime       @default(now())
 }
 
@@ -132,6 +134,7 @@ model Cartao {
   titularPessoa    Pessoa?      @relation("CartaoTitular", fields: [titularPessoaId], references: [id])
   titularPessoaId  String?
   lancamentos      Lancamento[]
+  faturas          Fatura[]
   ativo            Boolean      @default(true)
   deletedAt        DateTime?
 
@@ -248,5 +251,48 @@ model Parcelamento {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  @@index([familiaId])
+}
+
+// ---------------- Acertos e Faturas (Fase 4) ----------------
+
+// Quitação de dívida entre pessoas (devedor -> credor/titular).
+model Acerto {
+  id           String    @id @default(cuid())
+  familia      Familia   @relation(fields: [familiaId], references: [id])
+  familiaId    String
+  dePessoaId   String // devedor
+  paraPessoaId String // credor (normalmente o titular)
+  valor        Int // centavos
+  data         DateTime
+  observacao   String?
+  ativo        Boolean   @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([familiaId])
+}
+
+enum StatusFatura {
+  ABERTA
+  FECHADA
+  PAGA
+}
+
+// Fatura do cartão num mês. O valor é derivado dos lançamentos do cartão
+// naquela competência (valor cheio); aqui guardamos só o estado/pagamento.
+model Fatura {
+  id          String       @id @default(cuid())
+  familia     Familia      @relation(fields: [familiaId], references: [id])
+  familiaId   String
+  cartao      Cartao       @relation(fields: [cartaoId], references: [id])
+  cartaoId    String
+  competencia String // "YYYY-MM"
+  status      StatusFatura @default(ABERTA)
+  pagoEm      DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([cartaoId, competencia])
   @@index([familiaId])
 }

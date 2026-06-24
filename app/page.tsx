@@ -39,6 +39,18 @@ export default async function Home() {
           Lançamentos do mês →
         </Link>
         <Link
+          href="/dividas"
+          className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
+        >
+          Quem te deve (acertos) →
+        </Link>
+        <Link
+          href="/faturas"
+          className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
+        >
+          Faturas dos cartões →
+        </Link>
+        <Link
           href="/recorrencias"
           className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
         >
