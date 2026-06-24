@@ -14,6 +14,7 @@ const TENANT_MODELS = new Set([
   "Acerto",
   "Fatura",
   "Previsao",
+  "Meta",
 ]);
 
 // Operações cujo `where` deve ser filtrado por família.

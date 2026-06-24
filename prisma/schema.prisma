@@ -39,6 +39,7 @@ model Familia {
   acertos       Acerto[]
   faturas       Fatura[]
   previsoes     Previsao[]
+  metas         Meta[]
   createdAt     DateTime       @default(now())
 }
 
@@ -318,6 +319,26 @@ model Previsao {
   deletedAt     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+
+  @@index([familiaId])
+}
+
+// ---------------- Metas (Fase 7) ----------------
+// Objetivo de poupança (reserva, viagem). valorAtual é acompanhado
+// manualmente; contaId aponta para a caixinha que lastreia (referência).
+model Meta {
+  id         String    @id @default(cuid())
+  familia    Familia   @relation(fields: [familiaId], references: [id])
+  familiaId  String
+  nome       String
+  valorAlvo  Int // centavos
+  valorAtual Int       @default(0)
+  prazo      String? // "YYYY-MM"
+  contaId    String?
+  ativo      Boolean   @default(true)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
   @@index([familiaId])
 }

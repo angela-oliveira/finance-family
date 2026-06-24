@@ -15,6 +15,7 @@ const links: [string, Route][] = [
   ["Faturas", "/faturas"],
   ["Recorrências e parcelas", "/recorrencias"],
   ["Planejamento", "/planejamento"],
+  ["Metas", "/metas"],
   ["Configurações", "/config"],
 ];
 
