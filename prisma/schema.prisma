@@ -40,6 +40,8 @@ model Familia {
   faturas       Fatura[]
   previsoes     Previsao[]
   metas         Meta[]
+  ativos        Ativo[]
+  proventos     Provento[]
   createdAt     DateTime       @default(now())
 }
 
@@ -339,6 +341,37 @@ model Meta {
   deletedAt  DateTime?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
+
+  @@index([familiaId])
+}
+
+// ---------------- Investimentos (Fase 8) ----------------
+// Simples: carteira = quanto foi investido (custo), sem valor de mercado;
+// proventos = dividendos/rendimentos recebidos.
+model Ativo {
+  id             String    @id @default(cuid())
+  familia        Familia   @relation(fields: [familiaId], references: [id])
+  familiaId      String
+  ticker         String
+  valorInvestido Int // centavos (custo)
+  ativo          Boolean   @default(true)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([familiaId])
+}
+
+model Provento {
+  id        String    @id @default(cuid())
+  familia   Familia   @relation(fields: [familiaId], references: [id])
+  familiaId String
+  ticker    String
+  valor     Int // centavos
+  data      DateTime
+  ativo     Boolean   @default(true)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
 
   @@index([familiaId])
 }
