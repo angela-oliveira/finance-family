@@ -1,4 +1,4 @@
-// Schema da Fase 1 — Acesso e Cadastros.
+// Schema — Fases 1 e 2.
 // Decisões travadas: multi-tenant por `familiaId`, soft-delete (`deletedAt`),
 // Money em centavos (Int), moeda fixa BRL.
 
@@ -33,6 +33,7 @@ model Familia {
   categorias  Categoria[]
   contas      Conta[]
   cartoes     Cartao[]
+  lancamentos Lancamento[]
   createdAt   DateTime     @default(now())
 }
 
@@ -56,18 +57,19 @@ model Membership {
 // ---------------- Cadastros ----------------
 
 model Pessoa {
-  id            String    @id @default(cuid())
-  familia       Familia   @relation(fields: [familiaId], references: [id])
-  familiaId     String
-  nome          String
-  isTitular     Boolean   @default(false)
-  usuario       Usuario?  @relation(fields: [usuarioId], references: [id]) // null = não loga (ex.: Kamila)
-  usuarioId     String?   @unique
-  cartoesTitular Cartao[] @relation("CartaoTitular")
-  ativo         Boolean   @default(true)
-  deletedAt     DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id             String       @id @default(cuid())
+  familia        Familia      @relation(fields: [familiaId], references: [id])
+  familiaId      String
+  nome           String
+  isTitular      Boolean      @default(false)
+  usuario        Usuario?     @relation(fields: [usuarioId], references: [id]) // null = não loga (ex.: Kamila)
+  usuarioId      String?      @unique
+  cartoesTitular Cartao[]     @relation("CartaoTitular")
+  lancamentos    Lancamento[]
+  ativo          Boolean      @default(true)
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   @@index([familiaId])
 }
@@ -79,16 +81,17 @@ enum TipoCategoria {
 }
 
 model Categoria {
-  id        String        @id @default(cuid())
-  familia   Familia       @relation(fields: [familiaId], references: [id])
-  familiaId String
-  nome      String
-  tipo      TipoCategoria @default(SAIDA)
-  pai       Categoria?    @relation("Sub", fields: [paiId], references: [id])
-  paiId     String?
-  subs      Categoria[]   @relation("Sub")
-  ativo     Boolean       @default(true)
-  deletedAt DateTime?
+  id          String        @id @default(cuid())
+  familia     Familia       @relation(fields: [familiaId], references: [id])
+  familiaId   String
+  nome        String
+  tipo        TipoCategoria @default(SAIDA)
+  pai         Categoria?    @relation("Sub", fields: [paiId], references: [id])
+  paiId       String?
+  subs        Categoria[]   @relation("Sub")
+  lancamentos Lancamento[]
+  ativo       Boolean       @default(true)
+  deletedAt   DateTime?
 
   @@index([familiaId])
 }
@@ -101,32 +104,91 @@ enum TipoConta {
 }
 
 model Conta {
-  id           String    @id @default(cuid())
-  familia      Familia   @relation(fields: [familiaId], references: [id])
+  id           String       @id @default(cuid())
+  familia      Familia      @relation(fields: [familiaId], references: [id])
   familiaId    String
   nome         String
-  tipo         TipoConta @default(CORRENTE)
-  saldoInicial Int       @default(0) // centavos
-  cartoes      Cartao[]  @relation("CartaoContaPagamento")
-  ativo        Boolean   @default(true)
+  tipo         TipoConta    @default(CORRENTE)
+  saldoInicial Int          @default(0) // centavos
+  cartoes      Cartao[]     @relation("CartaoContaPagamento")
+  lancamentos  Lancamento[]
+  ativo        Boolean      @default(true)
   deletedAt    DateTime?
 
   @@index([familiaId])
 }
 
 model Cartao {
-  id               String    @id @default(cuid())
-  familia          Familia   @relation(fields: [familiaId], references: [id])
+  id               String       @id @default(cuid())
+  familia          Familia      @relation(fields: [familiaId], references: [id])
   familiaId        String
   nome             String
   diaFechamento    Int // 1..28
   diaVencimento    Int // 1..28
-  contaPagamento   Conta?    @relation("CartaoContaPagamento", fields: [contaPagamentoId], references: [id])
+  contaPagamento   Conta?       @relation("CartaoContaPagamento", fields: [contaPagamentoId], references: [id])
   contaPagamentoId String?
-  titularPessoa    Pessoa?   @relation("CartaoTitular", fields: [titularPessoaId], references: [id])
+  titularPessoa    Pessoa?      @relation("CartaoTitular", fields: [titularPessoaId], references: [id])
   titularPessoaId  String?
-  ativo            Boolean   @default(true)
+  lancamentos      Lancamento[]
+  ativo            Boolean      @default(true)
   deletedAt        DateTime?
 
   @@index([familiaId])
+}
+
+// ---------------- Lançamentos (Fase 2) ----------------
+
+enum Direcao {
+  ENTRADA
+  SAIDA
+}
+
+enum StatusLancamento {
+  PENDENTE
+  PAGO
+}
+
+enum MeioPagamento {
+  NENHUM
+  CONTA
+  CARTAO
+}
+
+enum OrigemLancamento {
+  AVULSO
+  RECORRENCIA
+  PARCELAMENTO
+  PAGAMENTO_FATURA
+  ACERTO
+  PLANEJADO
+}
+
+model Lancamento {
+  id            String           @id @default(cuid())
+  familia       Familia          @relation(fields: [familiaId], references: [id])
+  familiaId     String
+  descricao     String
+  valor         Int // centavos, sempre positivo; a direção define o sinal
+  direcao       Direcao
+  categoria     Categoria?       @relation(fields: [categoriaId], references: [id])
+  categoriaId   String?
+  pessoa        Pessoa           @relation(fields: [pessoaId], references: [id])
+  pessoaId      String
+  data          DateTime // data do evento
+  competencia   String // "YYYY-MM" — mês de referência no painel
+  status        StatusLancamento @default(PENDENTE)
+  dataPagamento DateTime?
+  meio          MeioPagamento    @default(NENHUM)
+  conta         Conta?           @relation(fields: [contaId], references: [id])
+  contaId       String?
+  cartao        Cartao?          @relation(fields: [cartaoId], references: [id])
+  cartaoId      String?
+  origem        OrigemLancamento @default(AVULSO)
+  origemId      String? // aponta para a regra/parcelamento que gerou (Fases 3/4)
+  ativo         Boolean          @default(true)
+  deletedAt     DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([familiaId, competencia])
 }

@@ -31,16 +31,19 @@ export default async function Home() {
         </form>
       </header>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3">
+        <Link
+          href="/lancamentos"
+          className="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
+          Lançamentos do mês →
+        </Link>
         <Link
           href="/config"
           className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
         >
           Configurações (pessoas, categorias, contas, cartões) →
         </Link>
-        <p className="text-sm text-muted-foreground">
-          Fase 1 completa. Na Fase 2 entram os lançamentos.
-        </p>
       </section>
     </main>
   );

@@ -3,7 +3,13 @@ import { db } from "@/lib/db";
 // Modelos que pertencem a uma família (carregam familiaId).
 // Conforme novas entidades de domínio surgirem (Lancamento, Fatura...),
 // basta adicioná-las aqui.
-const TENANT_MODELS = new Set(["Pessoa", "Categoria", "Conta", "Cartao"]);
+const TENANT_MODELS = new Set([
+  "Pessoa",
+  "Categoria",
+  "Conta",
+  "Cartao",
+  "Lancamento",
+]);
 
 // Operações cujo `where` deve ser filtrado por família.
 const WHERE_OPS = new Set([
