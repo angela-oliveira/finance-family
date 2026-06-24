@@ -24,3 +24,15 @@ export function compLabel(comp: string): string {
     year: "numeric",
   });
 }
+
+/** Lista de competências de `inicio` até `fim` (inclusive). */
+export function compRange(inicio: string, fim: string): string[] {
+  const out: string[] = [];
+  let cur = inicio;
+  // Comparação lexicográfica funciona para "YYYY-MM"; guarda anti-loop.
+  for (let i = 0; i < 600 && cur <= fim; i++) {
+    out.push(cur);
+    cur = shiftComp(cur, 1);
+  }
+  return out;
+}

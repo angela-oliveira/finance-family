@@ -31,10 +31,12 @@ model Familia {
   memberships Membership[]
   pessoas     Pessoa[]
   categorias  Categoria[]
-  contas      Conta[]
-  cartoes     Cartao[]
-  lancamentos Lancamento[]
-  createdAt   DateTime     @default(now())
+  contas        Conta[]
+  cartoes       Cartao[]
+  lancamentos   Lancamento[]
+  recorrencias  Recorrencia[]
+  parcelamentos Parcelamento[]
+  createdAt     DateTime       @default(now())
 }
 
 enum Papel {
@@ -184,11 +186,67 @@ model Lancamento {
   cartao        Cartao?          @relation(fields: [cartaoId], references: [id])
   cartaoId      String?
   origem        OrigemLancamento @default(AVULSO)
-  origemId      String? // aponta para a regra/parcelamento que gerou (Fases 3/4)
+  origemId      String? // aponta para a regra/parcelamento que gerou (polimórfico)
   ativo         Boolean          @default(true)
   deletedAt     DateTime?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
   @@index([familiaId, competencia])
+  @@index([origem, origemId])
+}
+
+// ---------------- Geradores (Fase 3) ----------------
+// Recorrência e Parcelamento são "templates" que geram Lancamentos.
+// O vínculo é polimórfico: Lancamento.origem + Lancamento.origemId.
+// As referências a categoria/pessoa/conta/cartão ficam como IDs simples
+// (cadastros usam soft-delete, então não há refs penduradas).
+
+enum Periodicidade {
+  MENSAL
+}
+
+model Recorrencia {
+  id            String        @id @default(cuid())
+  familia       Familia       @relation(fields: [familiaId], references: [id])
+  familiaId     String
+  descricao     String
+  direcao       Direcao
+  valorPadrao   Int // centavos; repete mês a mês
+  categoriaId   String?
+  pessoaId      String
+  meio          MeioPagamento @default(NENHUM)
+  contaId       String?
+  cartaoId      String?
+  inicio        String // "YYYY-MM"
+  fim           String? // "YYYY-MM" | null = sem fim
+  periodicidade Periodicidade @default(MENSAL)
+  ativo         Boolean       @default(true)
+  deletedAt     DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([familiaId])
+}
+
+model Parcelamento {
+  id           String        @id @default(cuid())
+  familia      Familia       @relation(fields: [familiaId], references: [id])
+  familiaId    String
+  descricao    String
+  direcao      Direcao       @default(SAIDA)
+  valorTotal   Int // centavos
+  numParcelas  Int
+  primeiraComp String // "YYYY-MM"
+  categoriaId  String?
+  pessoaId     String
+  meio         MeioPagamento @default(NENHUM)
+  contaId      String?
+  cartaoId     String?
+  ativo        Boolean       @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([familiaId])
 }

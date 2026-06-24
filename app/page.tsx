@@ -39,6 +39,12 @@ export default async function Home() {
           Lançamentos do mês →
         </Link>
         <Link
+          href="/recorrencias"
+          className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
+        >
+          Recorrências e parcelamentos →
+        </Link>
+        <Link
           href="/config"
           className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
         >
