@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { scopedDb } from "@/lib/scoped-db";
 
 /**
  * Contexto da requisição: quem está logado e a qual família pertence.
@@ -23,4 +24,13 @@ export async function getCtx(): Promise<Ctx> {
   if (!membership) redirect("/login");
 
   return { usuarioId: session.user.id, familiaId: membership.familiaId };
+}
+
+/**
+ * Como getCtx, mas já devolve um cliente Prisma com escopo da família.
+ * Use `db` daqui nas queries de domínio — o familiaId é injetado sozinho.
+ */
+export async function getScope() {
+  const ctx = await getCtx();
+  return { ...ctx, db: scopedDb(ctx.familiaId) };
 }

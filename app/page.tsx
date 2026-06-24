@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { logout } from "@/lib/actions/auth";
 import { db } from "@/lib/db";
 import { getCtx } from "@/lib/session";
@@ -29,13 +31,15 @@ export default async function Home() {
         </form>
       </header>
 
-      <section className="text-muted-foreground">
-        <p>
-          Fase 1 — autenticação no ar e isolamento por família funcionando.
-        </p>
-        <p className="mt-2 text-sm">
-          Próximas tarefas: telas de cadastro (pessoas, categorias, contas,
-          cartões) e, na Fase 2, os lançamentos.
+      <section className="flex flex-col gap-4">
+        <Link
+          href="/config"
+          className="w-fit rounded-md border px-4 py-2 text-sm hover:bg-accent"
+        >
+          Configurações (pessoas, categorias, contas, cartões) →
+        </Link>
+        <p className="text-sm text-muted-foreground">
+          Fase 1 completa. Na Fase 2 entram os lançamentos.
         </p>
       </section>
     </main>
