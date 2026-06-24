@@ -14,6 +14,7 @@ const links: [string, Route][] = [
   ["Quem te deve", "/dividas"],
   ["Faturas", "/faturas"],
   ["Recorrências e parcelas", "/recorrencias"],
+  ["Planejamento", "/planejamento"],
   ["Configurações", "/config"],
 ];
 
@@ -39,7 +40,7 @@ export default async function Home({
   const nomePessoa = (id: string) =>
     pessoas.find((p) => p.id === id)?.nome ?? "—";
 
-  const [entradaAgg, saidaAgg, aPagarAgg, saidasPorPessoa, entradaAnoAgg, saidaSuaAnoAgg] =
+  const [entradaAgg, saidaAgg, aPagarAgg, saidasPorPessoa, entradaAnoAgg, saidaSuaAnoAgg, previstoAgg] =
     await Promise.all([
       db.lancamento.aggregate({
         where: { ativo: true, direcao: "ENTRADA", competencia: comp },
@@ -71,6 +72,10 @@ export default async function Home({
         },
         _sum: { valor: true },
       }),
+      db.previsao.aggregate({
+        where: { ativo: true, realizada: false, direcao: "SAIDA", competencia: comp },
+        _sum: { valorPrevisto: true },
+      }),
     ]);
 
   const entradas = entradaAgg._sum.valor ?? 0;
@@ -82,6 +87,7 @@ export default async function Home({
   const saidasSuas = saidasTotais - saidasOutros;
   const saldoLiquido = entradas - saidasSuas;
   const saldoAno = (entradaAnoAgg._sum.valor ?? 0) - (saidaSuaAnoAgg._sum.valor ?? 0);
+  const previsto = previstoAgg._sum.valorPrevisto ?? 0;
 
   const gastosOutros = saidasPorPessoa
     .filter((g) => g.pessoaId !== titular?.id && (g._sum.valor ?? 0) > 0)
@@ -136,6 +142,7 @@ export default async function Home({
         <Linha titulo="Entradas" valor={formatCents(entradas)} />
         <Linha titulo="Saídas (bruto)" valor={formatCents(saidasTotais)} />
         <Linha titulo="A receber de outros" valor={formatCents(saidasOutros)} />
+        <Linha titulo="Previsto (a comprar)" valor={formatCents(previsto)} />
       </div>
 
       {/* Gastos por pessoa */}

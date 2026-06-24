@@ -38,6 +38,7 @@ model Familia {
   parcelamentos Parcelamento[]
   acertos       Acerto[]
   faturas       Fatura[]
+  previsoes     Previsao[]
   createdAt     DateTime       @default(now())
 }
 
@@ -294,5 +295,29 @@ model Fatura {
   updatedAt   DateTime     @updatedAt
 
   @@unique([cartaoId, competencia])
+  @@index([familiaId])
+}
+
+// ---------------- Planejamento futuro (Fase 6) ----------------
+// Despesa/receita PREVISTA que ainda não aconteceu. Ao "realizar", vira
+// um Lancamento real (PENDENTE, origem PLANEJADO). Fica separada do
+// Lancamento de propósito, para não poluir os totais reais.
+model Previsao {
+  id            String    @id @default(cuid())
+  familia       Familia   @relation(fields: [familiaId], references: [id])
+  familiaId     String
+  descricao     String
+  direcao       Direcao   @default(SAIDA)
+  valorPrevisto Int // centavos
+  categoriaId   String?
+  pessoaId      String
+  competencia   String // "YYYY-MM"
+  realizada     Boolean   @default(false)
+  lancamentoId  String? // lançamento criado ao realizar
+  ativo         Boolean   @default(true)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
   @@index([familiaId])
 }
