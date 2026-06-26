@@ -248,9 +248,7 @@ export function LancamentosManager({
                 <td className="py-2 text-muted-foreground">{l.pessoaNome}</td>
                 <td
                   className={`py-2 text-right tabular-nums ${
-                    l.direcao === "ENTRADA"
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-rose-600 dark:text-rose-400"
+                    l.direcao === "ENTRADA" ? "text-success" : "text-danger"
                   }`}
                 >
                   {l.direcao === "ENTRADA" ? "+" : "−"}
@@ -305,9 +303,9 @@ function Card({
 }) {
   const cor =
     tom === "in"
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-success"
       : tom === "out"
-        ? "text-rose-600 dark:text-rose-400"
+        ? "text-danger"
         : "text-foreground";
   return (
     <div className="rounded-lg border p-3">

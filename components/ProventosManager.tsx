@@ -61,7 +61,7 @@ export function ProventosManager({
             <tr key={p.id} className="border-b">
               <td className="py-2 text-muted-foreground">{ddmm(p.data)}</td>
               <td className="py-2">{p.ticker}</td>
-              <td className="py-2 text-right tabular-nums text-emerald-600 dark:text-emerald-400">{formatCents(p.valor)}</td>
+              <td className="py-2 text-right tabular-nums text-info">{formatCents(p.valor)}</td>
               <td className="py-2 text-right">
                 <button className={btnGhost} onClick={() => setEditing(p)}>Editar</button>
                 <form action={removerProvento} className="ml-2 inline">

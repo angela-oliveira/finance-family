@@ -1,8 +1,8 @@
-import Link from "next/link";
-
 import { AcertosForm } from "@/components/AcertosForm";
+import { MonthNavigator } from "@/components/MonthNavigator";
+import { PageContainer, PageHeader } from "@/components/PageHeader";
 import { removerAcerto } from "@/lib/actions/acerto";
-import { compLabel, currentComp, isValidComp, shiftComp } from "@/lib/competencia";
+import { currentComp, isValidComp } from "@/lib/competencia";
 import { formatCents } from "@/lib/money";
 import { getScope } from "@/lib/session";
 import { btnGhost } from "@/components/ui";
@@ -87,11 +87,11 @@ export default async function DividasPage({
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-8 p-8">
-      <header className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-xl font-bold">Quem te deve</h1>
-        <Link href="/" className="text-sm underline">← Início</Link>
-      </header>
+    <PageContainer className="flex flex-col gap-8">
+      <PageHeader
+        title="Quem te deve"
+        description="Acompanhe saldos devedores e registre acertos entre as pessoas."
+      />
 
       {naoTit.length === 0 ? (
         <p className="text-muted-foreground">
@@ -100,7 +100,7 @@ export default async function DividasPage({
       ) : (
         <>
           {/* Saldos (running) */}
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-semibold">Saldo devedor (acumulado)</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {saldos.map((s) => (
@@ -108,7 +108,7 @@ export default async function DividasPage({
                   <p className="text-sm text-muted-foreground">{s.nome} te deve</p>
                   <p
                     className={`text-2xl font-bold tabular-nums ${
-                      s.saldo > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"
+                      s.saldo > 0 ? "text-danger" : "text-success"
                     }`}
                   >
                     {formatCents(s.saldo)}
@@ -122,7 +122,7 @@ export default async function DividasPage({
           </section>
 
           {/* Registrar acerto */}
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-semibold">Registrar acerto</h2>
             <AcertosForm
               pessoas={naoTit.map((p) => ({ id: p.id, nome: p.nome }))}
@@ -147,7 +147,7 @@ export default async function DividasPage({
                       </td>
                       <td className="py-2">{nomePessoa(a.dePessoaId)}</td>
                       <td className="py-2 text-muted-foreground">{a.observacao ?? "—"}</td>
-                      <td className="py-2 text-right tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <td className="py-2 text-right tabular-nums text-success">
                         {formatCents(a.valor)}
                       </td>
                       <td className="py-2 text-right">
@@ -164,14 +164,10 @@ export default async function DividasPage({
           </section>
 
           {/* Gastos por categoria no mês */}
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
+          <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-lg font-semibold">Gastos por categoria</h2>
-              <div className="flex items-center gap-2 text-sm">
-                <Link href={{ pathname: "/dividas", query: { mes: shiftComp(comp, -1) } }} className={btnGhost}>←</Link>
-                <span className="capitalize">{compLabel(comp)}</span>
-                <Link href={{ pathname: "/dividas", query: { mes: shiftComp(comp, 1) } }} className={btnGhost}>→</Link>
-              </div>
+              <MonthNavigator comp={comp} pathname="/dividas" />
             </div>
             {naoTit.map((p) => {
               const itens = breakdownByPessoa.get(p.id) ?? [];
@@ -202,6 +198,6 @@ export default async function DividasPage({
           </section>
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }

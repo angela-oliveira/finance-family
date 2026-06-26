@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { ParcelamentosManager } from "@/components/ParcelamentosManager";
 import { RecorrenciasManager } from "@/components/RecorrenciasManager";
+import { PageContainer, PageHeader } from "@/components/PageHeader";
 import { currentComp } from "@/lib/competencia";
 import { getScope } from "@/lib/session";
 
@@ -63,15 +62,13 @@ export default async function RecorrenciasPage() {
   const comp = currentComp();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 p-8">
-      <header className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-xl font-bold">Recorrências e parcelamentos</h1>
-        <Link href="/" className="text-sm underline">
-          ← Início
-        </Link>
-      </header>
+    <PageContainer className="flex flex-col gap-8">
+      <PageHeader
+        title="Recorrências e parcelamentos"
+        description="Configure contas fixas e compras parceladas sem juros."
+      />
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
         <div>
           <h2 className="text-lg font-semibold">Recorrências</h2>
           <p className="text-sm text-muted-foreground">
@@ -90,7 +87,7 @@ export default async function RecorrenciasPage() {
         />
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
         <div>
           <h2 className="text-lg font-semibold">Parcelamentos</h2>
           <p className="text-sm text-muted-foreground">
@@ -108,6 +105,6 @@ export default async function RecorrenciasPage() {
           defaultComp={comp}
         />
       </section>
-    </div>
+    </PageContainer>
   );
 }

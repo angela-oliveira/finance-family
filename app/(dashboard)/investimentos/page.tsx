@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { AtivosManager } from "@/components/AtivosManager";
 import { ProventosManager } from "@/components/ProventosManager";
+import { PageContainer, PageHeader } from "@/components/PageHeader";
 import { formatCents } from "@/lib/money";
 import { getScope } from "@/lib/session";
 
@@ -39,13 +38,13 @@ export default async function InvestimentosPage() {
   }));
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-8 p-8">
-      <header className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-xl font-bold">Investimentos</h1>
-        <Link href="/" className="text-sm underline">← Início</Link>
-      </header>
+    <PageContainer className="flex flex-col gap-8">
+      <PageHeader
+        title="Investimentos"
+        description="Acompanhe sua carteira e os proventos recebidos."
+      />
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-semibold">Carteira</h2>
           <div className="text-right">
@@ -56,12 +55,12 @@ export default async function InvestimentosPage() {
         <AtivosManager ativos={ativos} />
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-semibold">Proventos</h2>
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Recebido em {year}</p>
-            <p className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <p className="text-xl font-bold tabular-nums text-info">
               {formatCents(proventosAno)}
             </p>
           </div>
@@ -71,6 +70,6 @@ export default async function InvestimentosPage() {
           defaultData={new Date().toISOString().slice(0, 10)}
         />
       </section>
-    </div>
+    </PageContainer>
   );
 }

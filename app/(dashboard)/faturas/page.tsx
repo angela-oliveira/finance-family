@@ -1,7 +1,7 @@
-import Link from "next/link";
-
+import { MonthNavigator } from "@/components/MonthNavigator";
+import { PageContainer, PageHeader } from "@/components/PageHeader";
 import { pagarFatura, reabrirFatura } from "@/lib/actions/fatura";
-import { compLabel, currentComp, isValidComp, shiftComp } from "@/lib/competencia";
+import { currentComp, isValidComp } from "@/lib/competencia";
 import { formatCents } from "@/lib/money";
 import { getScope } from "@/lib/session";
 import { badge, btnGhost, btnPrimary } from "@/components/ui";
@@ -47,17 +47,10 @@ export default async function FaturasPage({
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 p-8">
-      <header className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-xl font-bold">Faturas</h1>
-        <Link href="/" className="text-sm underline">← Início</Link>
-      </header>
-
-      <div className="flex items-center justify-between">
-        <Link href={{ pathname: "/faturas", query: { mes: shiftComp(comp, -1) } }} className={btnGhost}>←</Link>
-        <h2 className="text-lg font-semibold capitalize">{compLabel(comp)}</h2>
-        <Link href={{ pathname: "/faturas", query: { mes: shiftComp(comp, 1) } }} className={btnGhost}>→</Link>
-      </div>
+    <PageContainer className="flex flex-col gap-6">
+      <PageHeader title="Faturas" description="Acompanhe e quite as faturas dos cartões.">
+        <MonthNavigator comp={comp} pathname="/faturas" />
+      </PageHeader>
 
       {cartoes.length === 0 && (
         <p className="text-muted-foreground">Nenhum cartão cadastrado.</p>
@@ -69,7 +62,7 @@ export default async function FaturasPage({
         const status = statusMap.get(c.id) ?? "ABERTA";
         const paga = status === "PAGA";
         return (
-          <div key={c.id} className="flex flex-col gap-3 rounded-lg border p-4">
+          <div key={c.id} className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-semibold">{c.nome}</span>
@@ -118,6 +111,6 @@ export default async function FaturasPage({
         A fatura mostra o <strong>valor cheio</strong>. Pagá-la marca as compras
         do cartão no mês como pagas (no regime de caixa, é quando o dinheiro sai).
       </p>
-    </div>
+    </PageContainer>
   );
 }

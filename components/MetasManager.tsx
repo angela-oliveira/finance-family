@@ -111,7 +111,7 @@ export function MetasManager({
 
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
                 <div
-                  className={completa ? "h-full bg-emerald-500" : "h-full bg-primary"}
+                  className={completa ? "h-full bg-success" : "h-full bg-primary"}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -120,7 +120,7 @@ export function MetasManager({
                 <span className="tabular-nums">
                   {formatCents(m.valorAtual)} <span className="text-muted-foreground">de {formatCents(m.valorAlvo)}</span>
                 </span>
-                <span className={`font-medium tabular-nums ${completa ? "text-emerald-600 dark:text-emerald-400" : ""}`}>
+                <span className={`font-medium tabular-nums ${completa ? "text-success" : ""}`}>
                   {pct}%
                 </span>
               </div>

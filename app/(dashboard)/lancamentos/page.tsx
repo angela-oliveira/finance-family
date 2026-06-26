@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { LancamentosManager } from "@/components/LancamentosManager";
+import { PageContainer, PageHeader } from "@/components/PageHeader";
 import { currentComp, isValidComp } from "@/lib/competencia";
 import { getScope } from "@/lib/session";
 
@@ -93,13 +92,8 @@ export default async function LancamentosPage({
       : `${comp}-01`;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 p-8">
-      <header className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-xl font-bold">Lançamentos</h1>
-        <Link href="/" className="text-sm underline">
-          ← Início
-        </Link>
-      </header>
+    <PageContainer>
+      <PageHeader title="Lançamentos" description="Registre entradas e saídas do mês." />
       <LancamentosManager
         comp={comp}
         defaultData={defaultData}
@@ -111,6 +105,6 @@ export default async function LancamentosPage({
         totals={totals}
         titularId={titularId}
       />
-    </div>
+    </PageContainer>
   );
 }

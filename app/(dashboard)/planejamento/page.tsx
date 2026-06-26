@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { PlanejamentoManager } from "@/components/PlanejamentoManager";
+import { PageContainer, PageHeader } from "@/components/PageHeader";
 import { currentComp, isValidComp } from "@/lib/competencia";
 import { getScope } from "@/lib/session";
 
@@ -63,17 +62,11 @@ export default async function PlanejamentoPage({
   const pessoas = pessoasRaw.map((p) => ({ id: p.id, nome: p.nome }));
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 p-8">
-      <header className="flex items-center justify-between border-b pb-4">
-        <div>
-          <h1 className="text-xl font-bold">Planejamento</h1>
-          <p className="text-sm text-muted-foreground">
-            Despesas previstas que ainda não aconteceram. Ao comprar, clique em
-            Realizar para virar um lançamento real.
-          </p>
-        </div>
-        <Link href="/" className="text-sm underline">← Início</Link>
-      </header>
+    <PageContainer>
+      <PageHeader
+        title="Planejamento"
+        description="Despesas previstas que ainda não aconteceram. Ao comprar, clique em Realizar para virar um lançamento real."
+      />
       <PlanejamentoManager
         comp={comp}
         previsoes={previsoes}
@@ -82,6 +75,6 @@ export default async function PlanejamentoPage({
         titularId={titularId}
         totalSaidas={totalSaidas}
       />
-    </div>
+    </PageContainer>
   );
 }
